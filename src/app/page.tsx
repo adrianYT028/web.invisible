@@ -84,10 +84,6 @@ import { SiteShell } from '@/components/chrome/SiteShell';
 import { HeroSection } from '@/components/hero/HeroSection';
 import { ServiceCube } from '@/components/hero/ServiceCube';
 import { SITE_META } from '@/components/constants/site-meta';
-import {
-  FULL_ACCESS_PRICE,
-  formatInrCompact,
-} from '@/lib/payments/pricing';
 import { TrustStrip } from '@/components/sections/TrustStrip';
 import { FeatureGrid } from '@/components/sections/FeatureGrid';
 import { ServicesOverview } from '@/components/sections/ServicesOverview';
@@ -119,7 +115,7 @@ export default function HomePage() {
         primary={{
           // The free, no-login check is the first step for a new visitor: it
           // shows the product working before asking for anything, so it stays
-          // the one filled button; the desktop app and pricing sit beside it.
+          // the one filled button; the desktop app download sits beside it.
           label: 'Check my resume free',
           href: '/ats-checker',
           variant: 'primary',
@@ -134,22 +130,19 @@ export default function HomePage() {
           href: '/download',
           variant: 'secondary',
         }}
-        ctaNote={
+        secondaryNote={
+          // Sits directly under the download button. "See pricing" lives
+          // here as a text link: three full buttons do not fit the split
+          // hero's copy column at 1024px and up, and the license is what the
+          // pricing page explains. No price text near the download action.
           <>
-            Windows 10 (2004 or later), 64-bit · v{SITE_META.softwareVersion}
-            {' · '}Sign-in and a one-time license required
+            Windows 10 (2004 or later), 64-bit · v{SITE_META.softwareVersion}.
+            {' '}Sign-in and a one-time license required.{' '}
+            <a href="/pricing" className="hero-cta-note-link">
+              See pricing
+            </a>
           </>
         }
-        tertiary={{
-          label: 'See pricing',
-          href: '/pricing',
-          variant: 'secondary',
-          trailing: (
-            <span className="cta-version">
-              Free, or {formatInrCompact(FULL_ACCESS_PRICE.baseAmountPaise)} once
-            </span>
-          ),
-        }}
         spotlight
         antigravity={{
           // Constellation-style ambient layer: many small glowing points

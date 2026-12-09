@@ -4130,22 +4130,56 @@ h2 em,
   justify-content: flex-start;
 }
 
-/* Small print under the hero buttons (platform, version, access). A
-   full-width flex item so it always wraps onto its own line; the negative
-   top margin pulls it closer to the buttons than the 16px CTA gap. */
+/* Hero CTA with small print (home): the secondary button and its note
+   share one flex item, `.hero-cta-stack`, so the note always sits directly
+   under that button. The stack grows into the space left beside the
+   primary and wraps onto its own row when that is under 15rem. Buttons
+   align to the top so the primary lines up with the secondary, not with
+   the middle of the stack. */
+.hero-ctas--noted {
+  align-items: flex-start;
+}
+
+.hero-cta-stack {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  flex: 1 1 15rem;
+  min-width: 0;
+}
+
 .hero-cta-note {
-  flex-basis: 100%;
-  margin: calc(var(--space-2) * -1) 0 0;
+  margin: 0;
+  max-width: 46ch;
   font-size: var(--fs-caption);
   line-height: var(--lh-body);
   color: var(--text-muted);
 }
 
-/* Three-button hero (home): on phones the buttons stack as equal-width
-   full rows instead of three ragged widths. */
+.hero-cta-note-link {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+.hero-cta-note-link:hover {
+  text-decoration-thickness: 2px;
+}
+.hero-cta-note-link:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* On phones both buttons stack as equal full-width rows. */
 @media (max-width: 479px) {
-  .hero-ctas--three .cta {
+  .hero-ctas--noted > .cta,
+  .hero-cta-stack {
     flex: 1 1 100%;
+  }
+  .hero-cta-stack > .cta {
+    justify-self: stretch;
   }
 }
 
