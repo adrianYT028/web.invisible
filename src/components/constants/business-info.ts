@@ -92,7 +92,7 @@ export const BUSINESS_INFO = {
   phone: '+91 60064 64887',
 
   /** Support email. Matches SITE_META.contactEmail. */
-  email: 'join.invisibleai@gmail.com',
+  email: 'support@unviewable.online',
 
   /**
    * GSTIN if registered, otherwise null.

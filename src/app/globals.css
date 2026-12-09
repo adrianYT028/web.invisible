@@ -332,122 +332,220 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   Site footer (Req 11.1, 11.2, 11.3).
-   Token-driven footer rendered on every public route by `<SiteShell />`.
-
-   Layout (per design.md â†’ Page-by-Page Composition):
-     - `.footer-inner` is a top row containing the secondary `<nav>` and the
-       contact links side-by-side at >= 768px (justify-content: space-between
-       inside the constrained max-width). Below 768px, flex-wrap drops the
-       contact group under the nav so the row stacks vertically without any
-       media-query-driven layout switch.
-     - `.footer-copy` sits as a sibling under that row so the copyright line
-       always renders on its own row regardless of the wrap state above.
-
-   Visual surface (Req 11.3):
-     The only surface treatment is a 1px top border in `var(--border)` to
-     separate the footer from page content. There is no background image,
-     no gradient, and no drop shadow â€” every color comes from a token.
-
-   Spacing:
-     Vertical padding uses `--space-12` (48px) so the footer breathes inside
-     the page rhythm without overshadowing the section spacing above it.
-     Horizontal padding uses `--space-6` so content lines up with the rest
-     of the marketing surface. The `env(safe-area-inset-bottom)` clamp on
-     the bottom keeps the copyright line clear of the iOS home indicator.
-
-   Footer text color is `var(--text-muted)` and link hover transitions to
-   `var(--text)` over `var(--duration-base)` (Req 11.1) â€” color-only motion
-   keeps the footer in line with the redesign's transform-free hover budget.
-   The legacy `.site-footer` rule still lives lower in this file during the
-   migration window; the new component uses `.footer` so the two coexist
-   without selector collision until task 7.1 deletes the legacy version.
+   Site footer.
+   Rendered on every public route by `<SiteShell />`. Speaks the site's
+   "technical document" voice: hairline rules instead of surfaces, mono
+   uppercase captions for labels, muted body text that steps up to --text on
+   hover.
+   Alignment: `.footer` owns the --space-6 gutter and `.footer-inner` the
+   --max-width, exactly like the page sections (`.features`, `.how-it-works`),
+   and EVERY footer row lives inside `.footer-inner`. That shared container is
+   what keeps the bottom bar on the same left edge as the content above it.
+   Layout:
+     < 640px   brand block, then link groups in two columns, then the bar
+     ≥ 640px   link groups in three columns
+     ≥ 960px   brand block beside the three link columns
+     ≥ 768px   bottom bar splits copyright (left) and policy links (right)
+   Contrast: labels use --text-muted, not --text-dim — dim falls under 4.5:1
+   at caption size in both themes.
    -------------------------------------------------------------------------- */
 .footer {
   width: 100%;
   border-top: 1px solid var(--border);
   color: var(--text-muted);
-  padding: var(--space-12) var(--space-6);
-  padding-bottom: max(var(--space-12), env(safe-area-inset-bottom));
-  /* Override the legacy `text-align: center` set by the bare `.site-footer`
-     rule lower in this file (deleted in task 7.1). The redesigned footer
-     left-aligns inside its constrained max-width. */
+  padding: var(--space-16) var(--space-6) 0;
+  padding-bottom: max(var(--space-8), env(safe-area-inset-bottom));
   text-align: left;
 }
-
 .footer .footer-inner {
   max-width: var(--max-width);
   margin: 0 auto;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-6) var(--space-12);
 }
-
-.footer .footer-nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-4) var(--space-6);
+.footer .footer-main {
+  display: grid;
+  gap: var(--space-12);
 }
-
+.footer .footer-brand {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  max-width: 30rem;
+}
+.footer .footer-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  justify-self: start;
+  color: var(--text);
+  text-decoration: none;
+  border-radius: var(--radius-button);
+}
+.footer .footer-logo:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+.footer .footer-wordmark {
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+}
+.footer .footer-tagline {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  letter-spacing: var(--tracking-mono);
+  color: var(--text-muted);
+}
+.footer .footer-description {
+  margin: 0;
+  max-width: 44ch;
+  color: var(--text-muted);
+}
+/* Contact ledger: label column + value column, hairline between rows —
+   the same spec-sheet voice as `.legal-details` on /contact. */
 .footer .footer-contact {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-4) var(--space-6);
-  /* Reset of the legacy `.footer-contact` rule further down in this file
-     (deleted in task 7.1). The legacy rule otherwise contributes a trailing
-     margin, padding, and border-bottom that would visually break the
-     redesigned footer; specificity 0,2,0 here beats the legacy 0,1,0. */
+  margin-top: var(--space-4);
+  font-style: normal;
+}
+.footer .footer-ledger {
+  margin: 0;
+  border-top: 1px solid var(--border);
+}
+.footer .footer-ledger-row {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: baseline;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+.footer .footer-ledger dt {
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.footer .footer-ledger dd {
+  margin: 0;
+  color: var(--text);
+  overflow-wrap: break-word;
+}
+/* Phones: label above value, so the email address keeps its full width and
+   never breaks mid-word. */
+@media (max-width: 479px) {
+  .footer .footer-ledger-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+}
+.footer .footer-ledger .footer-link {
+  padding: 0;
+  color: var(--text);
+  text-decoration-color: var(--border-strong);
+}
+.footer .footer-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-12) var(--space-6);
+  align-content: start;
+}
+.footer .footer-column-heading {
+  margin: 0 0 var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  font-weight: 500;
+  line-height: var(--lh-body);
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+  color: var(--text);
+}
+.footer .footer-column ul,
+.footer .footer-legal ul {
+  list-style: none;
   margin: 0;
   padding: 0;
-  border-bottom: 0;
 }
-
+.footer .footer-column ul {
+  display: grid;
+  gap: var(--space-1);
+}
 .footer .footer-link {
   display: inline-flex;
   align-items: center;
   color: var(--text-muted);
-  text-decoration: none;
   font-size: var(--fs-body);
   line-height: var(--lh-body);
-  padding: var(--space-2) 0;
-  border-radius: var(--radius-button);
-  transition: color var(--duration-base) var(--ease-out);
+  padding: var(--space-1) 0;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  border-radius: 2px;
+  transition:
+    color var(--duration-base) var(--ease-out),
+    text-decoration-color var(--duration-base) var(--ease-out);
 }
-
 .footer .footer-link:hover {
   color: var(--text);
+  text-decoration-color: currentColor;
 }
-
 .footer .footer-link:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
+  color: var(--text);
 }
-
-/* Touch-target floor (Req 12.2). On `(pointer: coarse)` devices each
-   footer link must clear the 44Ã—44 hit-target floor; the base padding
-   alone leaves the visible row at ~42px, so we lift `min-height` here
-   without disturbing the desktop rhythm. */
+/* Touch-target floor (Req 12.2): every footer link clears 44px on coarse
+   pointers without changing the desktop rhythm. */
 @media (pointer: coarse) {
   .footer .footer-link {
     min-height: 44px;
   }
 }
-
+.footer .footer-bar {
+  margin-top: var(--space-16);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
 .footer .footer-copy {
-  max-width: var(--max-width);
-  margin: var(--space-8) auto 0;
+  margin: 0;
   font-family: var(--font-mono);
   font-size: var(--fs-caption);
-  letter-spacing: var(--tracking-mono);
-  color: var(--text-dim);
-  /* Override the legacy `.footer-copy` rule further down in this file
-     (deleted in task 7.1) which otherwise stamps a font-size and a
-     trailing margin onto our copyright line. */
-  margin-bottom: 0;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.footer .footer-legal ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-6);
+}
+.footer .footer-legal .footer-link {
+  font-size: var(--fs-caption);
+}
+@media (min-width: 640px) {
+  .footer .footer-columns {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 768px) {
+  .footer .footer-bar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+  }
+}
+@media (min-width: 960px) {
+  .footer .footer-main {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-16);
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -4555,18 +4653,6 @@ h2 em,
 }
 
 /* --------------------------------------------------------------------------
-   Footer tagline (optional element rendered by Footer). Mono, dim, small.
-   -------------------------------------------------------------------------- */
-.footer-tagline {
-  max-width: var(--max-width);
-  font-family: var(--font-mono);
-  font-size: var(--fs-caption);
-  letter-spacing: 0.08em;
-  color: var(--text-dim);
-  margin: 0 auto var(--space-6);
-}
-
-/* --------------------------------------------------------------------------
    Downloads — the system-requirements card becomes a mono spec sheet:
    transparent surface, hairline-separated rows, an arrow glyph instead of
    list bullets. Matches the feature-row / step ledger voice on the home
@@ -4941,21 +5027,6 @@ h2 em,
   margin: 0;
   font-size: var(--fs-caption);
   color: var(--error);
-}
-
-/* --- Footer legal row ---------------------------------------------------- */
-
-.footer-legal {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3) var(--space-6);
-  margin-top: var(--space-6);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--border);
-}
-
-.footer-legal .footer-link {
-  font-size: var(--fs-caption);
 }
 
 /* ---------------------------------------------------------------------------
