@@ -100,6 +100,17 @@ export type HeroSectionProps = {
     trailing?: ReactNode;
   };
   secondary?: SecondaryNav | SecondaryComingSoon;
+  /**
+   * Optional third action, rendered after `secondary` with the same
+   * secondary styling. Only the home hero uses it (primary + the desktop-app
+   * download + pricing); every other route keeps the one/two-CTA band.
+   */
+  tertiary?: SecondaryNav | SecondaryComingSoon;
+  /**
+   * Optional small print rendered on its own line beneath the CTA buttons
+   * (platform, version, access requirements).
+   */
+  ctaNote?: ReactNode;
   spotlight?: boolean;
   /**
    * Optional demo panel rendered beside the hero copy (the "Two Screens"
@@ -132,12 +143,32 @@ function isComingSoon(
   return 'state' in secondary && secondary.state === 'coming-soon';
 }
 
+/** Renders a secondary-slot action (`secondary` or `tertiary`). */
+function renderSecondary(action: SecondaryNav | SecondaryComingSoon) {
+  return isComingSoon(action) ? (
+    <CtaButton
+      variant="disabled"
+      label={action.label}
+      reason="coming-soon"
+      trailing={action.trailing}
+    />
+  ) : (
+    <CtaButton
+      variant="secondary"
+      label={action.label}
+      href={action.href ?? '#'}
+    />
+  );
+}
+
 export function HeroSection({
   eyebrow,
   headline,
   sub,
   primary,
   secondary,
+  tertiary,
+  ctaNote,
   spotlight,
   antigravity,
   demo,
@@ -180,7 +211,7 @@ export function HeroSection({
               hero-specific measure cap. */}
           <p className="hero-sub lede">{sub}</p>
 
-          <div className="hero-ctas">
+          <div className={tertiary ? 'hero-ctas hero-ctas--three' : 'hero-ctas'}>
             {/* Primary CTA. We pass `variant="primary"` explicitly rather than
                 spreading the caller's `primary.variant` so HeroSection always
                 renders the primary slot as the dominant accent button — the
@@ -193,24 +224,11 @@ export function HeroSection({
               trailing={primary.trailing}
             />
 
-            {secondary
-              ? isComingSoon(secondary)
-                ? (
-                    <CtaButton
-                      variant="disabled"
-                      label={secondary.label}
-                      reason="coming-soon"
-                      trailing={secondary.trailing}
-                    />
-                  )
-                : (
-                    <CtaButton
-                      variant="secondary"
-                      label={secondary.label}
-                      href={secondary.href ?? '#'}
-                    />
-                  )
-              : null}
+            {secondary ? renderSecondary(secondary) : null}
+            {tertiary ? renderSecondary(tertiary) : null}
+            {/* Full-width flex item so it wraps onto its own line under the
+                buttons and shares the CTA group's entrance animation. */}
+            {ctaNote ? <p className="hero-cta-note">{ctaNote}</p> : null}
           </div>
         </div>
 

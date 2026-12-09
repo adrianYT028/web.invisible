@@ -83,6 +83,7 @@
 import { SiteShell } from '@/components/chrome/SiteShell';
 import { HeroSection } from '@/components/hero/HeroSection';
 import { ServiceCube } from '@/components/hero/ServiceCube';
+import { SITE_META } from '@/components/constants/site-meta';
 import {
   FULL_ACCESS_PRICE,
   formatInrCompact,
@@ -117,13 +118,29 @@ export default function HomePage() {
         demo={<ServiceCube />}
         primary={{
           // The free, no-login check is the first step for a new visitor: it
-          // shows the product working before asking for anything. Pricing and
-          // the desktop app are one click away in the nav and the section below.
+          // shows the product working before asking for anything, so it stays
+          // the one filled button; the desktop app and pricing sit beside it.
           label: 'Check my resume free',
           href: '/ats-checker',
           variant: 'primary',
         }}
         secondary={{
+          // The desktop app is a paid, sign-in-gated product, so it defers to
+          // the free resume check above. It links to /download, the only
+          // sanctioned entry point (docs/RELEASES.md): that route sends
+          // signed-out visitors to /login and unpaid ones to checkout, which
+          // is what the note below says. Never link an installer URL here.
+          label: 'Download for Windows',
+          href: '/download',
+          variant: 'secondary',
+        }}
+        ctaNote={
+          <>
+            Windows 10 (2004 or later), 64-bit · v{SITE_META.softwareVersion}
+            {' · '}Sign-in and a one-time license required
+          </>
+        }
+        tertiary={{
           label: 'See pricing',
           href: '/pricing',
           variant: 'secondary',

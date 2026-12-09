@@ -4130,6 +4130,25 @@ h2 em,
   justify-content: flex-start;
 }
 
+/* Small print under the hero buttons (platform, version, access). A
+   full-width flex item so it always wraps onto its own line; the negative
+   top margin pulls it closer to the buttons than the 16px CTA gap. */
+.hero-cta-note {
+  flex-basis: 100%;
+  margin: calc(var(--space-2) * -1) 0 0;
+  font-size: var(--fs-caption);
+  line-height: var(--lh-body);
+  color: var(--text-muted);
+}
+
+/* Three-button hero (home): on phones the buttons stack as equal-width
+   full rows instead of three ragged widths. */
+@media (max-width: 479px) {
+  .hero-ctas--three .cta {
+    flex: 1 1 100%;
+  }
+}
+
 .hero-sub.lede {
   max-width: 54ch;
 }
