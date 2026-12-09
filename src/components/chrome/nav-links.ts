@@ -53,20 +53,46 @@ export const SECTION_TABS = {
 export type SectionKey = keyof typeof SECTION_TABS;
 
 /**
- * Footer-only links: useful, but not what most visitors come for, so they stay
- * out of the header to keep it to four choices.
+ * Footer link columns. The footer carries every header link plus the pages
+ * that are useful but not what most visitors come for, grouped by what the
+ * visitor is looking for. Labels name the destination in full ("Desktop setup
+ * guide", not "Setup") so each link still makes sense read out of context, as
+ * screen-reader link lists do.
+ *
+ * About and Contact live in the Company column; Terms, Privacy and Refunds
+ * live in the footer's bottom bar (`LEGAL_LINKS`). Together they are the five
+ * pages Razorpay's activation review looks for, reachable from every page.
  */
-export const FOOTER_LINKS = [
-  { label: 'Free ATS checker', href: '/ats-checker' },
-  { label: 'My dashboard', href: '/services' },
-  { label: 'Desktop setup guide', href: '/guides/setup' },
-  { label: 'Desktop usage guide', href: '/guides/usage' },
-  { label: 'Feedback', href: '/feedback' },
+export const FOOTER_COLUMNS = [
+  {
+    heading: 'Product',
+    links: [
+      { label: 'Free ATS checker', href: '/ats-checker' },
+      ...NAV_LINKS,
+      { label: 'My dashboard', href: '/services' },
+    ],
+  },
+  {
+    heading: 'Desktop app',
+    links: [
+      { label: 'Download for Windows', href: '/downloads' },
+      { label: 'Desktop setup guide', href: '/guides/setup' },
+      { label: 'Desktop usage guide', href: '/guides/usage' },
+    ],
+  },
+  {
+    heading: 'Company',
+    links: [
+      { label: 'About', href: '/about' },
+      { label: 'Contact', href: '/contact' },
+      { label: 'Feedback', href: '/feedback' },
+    ],
+  },
 ] as const;
-
+export type FooterColumn = (typeof FOOTER_COLUMNS)[number];
 /**
- * Policy links, rendered only in the footer — deliberately kept out of
- * NAV_LINKS so they do not appear in the header or mobile menu.
+ * Policy links, rendered only in the footer's bottom bar — deliberately kept
+ * out of NAV_LINKS so they do not appear in the header or mobile menu.
  *
  * These must be reachable from every page: Razorpay's activation review looks
  * for About, Contact, Terms, Privacy, and Refund policies on the website, and
@@ -74,11 +100,8 @@ export const FOOTER_LINKS = [
  * application. They are also registered as public paths in `src/proxy.ts`.
  */
 export const LEGAL_LINKS = [
-  { label: 'About', href: '/about' },
-  { label: 'Contact', href: '/contact' },
-  { label: 'Terms', href: '/terms' },
-  { label: 'Privacy', href: '/privacy' },
-  { label: 'Refunds', href: '/refund' },
+  { label: 'Terms of service', href: '/terms' },
+  { label: 'Privacy policy', href: '/privacy' },
+  { label: 'Refund policy', href: '/refund' },
 ] as const;
-
 export type LegalLink = (typeof LEGAL_LINKS)[number];
