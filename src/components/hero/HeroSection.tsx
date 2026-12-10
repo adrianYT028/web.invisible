@@ -100,6 +100,12 @@ export type HeroSectionProps = {
     trailing?: ReactNode;
   };
   secondary?: SecondaryNav | SecondaryComingSoon;
+  /**
+   * Optional small print rendered directly under the `secondary` button
+   * (platform, version, access requirements), so it reads as part of that
+   * action and not of the whole group. Only the home hero uses it.
+   */
+  secondaryNote?: ReactNode;
   spotlight?: boolean;
   /**
    * Optional demo panel rendered beside the hero copy (the "Two Screens"
@@ -132,12 +138,31 @@ function isComingSoon(
   return 'state' in secondary && secondary.state === 'coming-soon';
 }
 
+/** Renders the secondary-slot action. */
+function renderSecondary(action: SecondaryNav | SecondaryComingSoon) {
+  return isComingSoon(action) ? (
+    <CtaButton
+      variant="disabled"
+      label={action.label}
+      reason="coming-soon"
+      trailing={action.trailing}
+    />
+  ) : (
+    <CtaButton
+      variant="secondary"
+      label={action.label}
+      href={action.href ?? '#'}
+    />
+  );
+}
+
 export function HeroSection({
   eyebrow,
   headline,
   sub,
   primary,
   secondary,
+  secondaryNote,
   spotlight,
   antigravity,
   demo,
@@ -180,7 +205,7 @@ export function HeroSection({
               hero-specific measure cap. */}
           <p className="hero-sub lede">{sub}</p>
 
-          <div className="hero-ctas">
+          <div className={secondaryNote ? 'hero-ctas hero-ctas--noted' : 'hero-ctas'}>
             {/* Primary CTA. We pass `variant="primary"` explicitly rather than
                 spreading the caller's `primary.variant` so HeroSection always
                 renders the primary slot as the dominant accent button — the
@@ -193,24 +218,16 @@ export function HeroSection({
               trailing={primary.trailing}
             />
 
-            {secondary
-              ? isComingSoon(secondary)
-                ? (
-                    <CtaButton
-                      variant="disabled"
-                      label={secondary.label}
-                      reason="coming-soon"
-                      trailing={secondary.trailing}
-                    />
-                  )
-                : (
-                    <CtaButton
-                      variant="secondary"
-                      label={secondary.label}
-                      href={secondary.href ?? '#'}
-                    />
-                  )
-              : null}
+            {/* With a note, the secondary button and its small print share
+                one flex item so the note always sits under that button. */}
+            {secondary && secondaryNote ? (
+              <div className="hero-cta-stack">
+                {renderSecondary(secondary)}
+                <p className="hero-cta-note">{secondaryNote}</p>
+              </div>
+            ) : secondary ? (
+              renderSecondary(secondary)
+            ) : null}
           </div>
         </div>
 

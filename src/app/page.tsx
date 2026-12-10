@@ -83,10 +83,7 @@
 import { SiteShell } from '@/components/chrome/SiteShell';
 import { HeroSection } from '@/components/hero/HeroSection';
 import { ServiceCube } from '@/components/hero/ServiceCube';
-import {
-  FULL_ACCESS_PRICE,
-  formatInrCompact,
-} from '@/lib/payments/pricing';
+import { SITE_META } from '@/components/constants/site-meta';
 import { TrustStrip } from '@/components/sections/TrustStrip';
 import { FeatureGrid } from '@/components/sections/FeatureGrid';
 import { ServicesOverview } from '@/components/sections/ServicesOverview';
@@ -117,22 +114,35 @@ export default function HomePage() {
         demo={<ServiceCube />}
         primary={{
           // The free, no-login check is the first step for a new visitor: it
-          // shows the product working before asking for anything. Pricing and
-          // the desktop app are one click away in the nav and the section below.
+          // shows the product working before asking for anything, so it stays
+          // the one filled button; the desktop app download sits beside it.
           label: 'Check my resume free',
           href: '/ats-checker',
           variant: 'primary',
         }}
         secondary={{
-          label: 'See pricing',
-          href: '/pricing',
+          // The desktop app is a paid, sign-in-gated product, so it defers to
+          // the free resume check above. It links to /download, the only
+          // sanctioned entry point (docs/RELEASES.md): that route sends
+          // signed-out visitors to /login and unpaid ones to checkout, which
+          // is what the note below says. Never link an installer URL here.
+          label: 'Download for Windows',
+          href: '/download',
           variant: 'secondary',
-          trailing: (
-            <span className="cta-version">
-              Free, or {formatInrCompact(FULL_ACCESS_PRICE.baseAmountPaise)} once
-            </span>
-          ),
         }}
+        secondaryNote={
+          // Sits directly under the download button. "See pricing" lives
+          // here as a text link: three full buttons do not fit the split
+          // hero's copy column at 1024px and up, and the license is what the
+          // pricing page explains. No price text near the download action.
+          <>
+            Windows 10 (2004 or later), 64-bit · v{SITE_META.softwareVersion}.
+            {' '}Sign-in and a one-time license required.{' '}
+            <a href="/pricing" className="hero-cta-note-link">
+              See pricing
+            </a>
+          </>
+        }
         spotlight
         antigravity={{
           // Constellation-style ambient layer: many small glowing points
